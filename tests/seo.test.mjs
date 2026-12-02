@@ -138,7 +138,7 @@ test("项目提供官网、仓库与 LuCat 下载入口", () => {
     "https://github.com/betaer/password-generator",
     "https://betaer.github.io/lucat/zh-Hans/",
     "https://github.com/betaer/LuCat",
-    "https://apps.apple.com/us/app/lucat-cat-petting-timer/id6835910184",
+    "https://apps.apple.com/app/id6835910184",
   ]) {
     assert.ok(html.includes(`href="${url}"`), url);
   }
