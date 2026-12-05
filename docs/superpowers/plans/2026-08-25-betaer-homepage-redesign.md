@@ -4,7 +4,7 @@
 
 **Goal:** 把 betaer 根页面重构为工具优先、域名单独分区、元数据与可见内容一致的轻量静态主页。
 
-**Architecture:** 保持单个 `index.html` 承载语义 HTML、CSS、JSON-LD 和现有统计脚本；页面不依赖运行时数据。Node.js 测试读取静态文件验证 SEO、Schema、项目链接、24 个域名和社交图片尺寸，OG 源图继续使用 SVG 并导出固定尺寸 PNG。
+**Architecture:** 保持单个 `index.html` 承载语义 HTML、CSS、JSON-LD 和现有统计脚本；页面不依赖运行时数据。Node.js 测试读取静态文件验证 SEO、Schema、项目链接、23 个域名和社交图片尺寸，OG 源图继续使用 SVG 并导出固定尺寸 PNG。
 
 **Tech Stack:** HTML5、CSS3、JSON-LD、Node.js 内置测试运行器、SVG、macOS Quick Look 与 `sips`
 
@@ -41,7 +41,6 @@
 | `chanhai.com` | 馋孩、禅海 |
 | `chanhaier.com` | 馋孩儿 |
 | `pzmb.com` | 品质美白 |
-| `zbfw.com` | 正版服务 |
 | `yvlu.com` | 语录 |
 | `haxk.com` | 华澳星空 |
 | `8kan.com` | 8kan |
@@ -75,7 +74,7 @@
 const jsonLdPayload = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
 const domains = [
   "codeis.law", "bifenle.com", "bifenle.cn", "chanhai.com",
-  "chanhaier.com", "pzmb.com", "zbfw.com", "yvlu.com",
+  "chanhaier.com", "pzmb.com", "yvlu.com",
   "haxk.com", "8kan.com", "xdpk.com", "puruike.com",
   "shuaniao.com", "daremen.com", "betaer.com", "weixinyuedu.com",
   "youyue.app", "adasai.com", "chuoruo.com", "miuti.com",
@@ -108,8 +107,8 @@ test("JSON-LD 分别建立项目列表与域名列表", () => {
   const portfolio = graph.find((entry) => entry["@id"] === "https://betaer.github.io/#domains");
   const page = graph.find((entry) => entry["@id"] === "https://betaer.github.io/#webpage");
   assert.equal(projects.numberOfItems, 2);
-  assert.equal(portfolio.numberOfItems, 24);
-  assert.equal(portfolio.itemListElement.length, 24);
+  assert.equal(portfolio.numberOfItems, 23);
+  assert.equal(portfolio.itemListElement.length, 23);
   assert.deepEqual(page.hasPart, [
     { "@id": "https://betaer.github.io/#projects" },
     { "@id": "https://betaer.github.io/#domains" },
@@ -143,7 +142,7 @@ test("两个工具同时提供在线入口与源码入口", () => {
   ]) assert.ok(html.includes(`href="${url}"`), url);
 });
 
-test("域名区完整保留并规范化 24 个域名", () => {
+test("域名区完整保留并规范化 23 个域名", () => {
   const section = html.match(/<section[^>]*id="domains"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section, "缺少域名资产分区");
   assert.equal((section.match(/data-domain=/g) || []).length, domains.length);
@@ -236,7 +235,7 @@ git commit -m "test: define betaer homepage content contract"
 
 - [ ] **Step 3: 增加域名 ItemList**
 
-在 `@graph` 中加入 `@id` 为 `https://betaer.github.io/#domains` 的 `ItemList`。`numberOfItems` 为 24；`itemListElement` 按“固定数据”表格顺序写入 24 个对象，每个对象严格使用：
+在 `@graph` 中加入 `@id` 为 `https://betaer.github.io/#domains` 的 `ItemList`。`numberOfItems` 为 23；`itemListElement` 按“固定数据”表格顺序写入 23 个对象，每个对象严格使用：
 
 ```json
 {
@@ -247,7 +246,7 @@ git commit -m "test: define betaer homepage content contract"
 }
 ```
 
-第 2-24 项只替换 `position`、`name`、`description` 为表格中的精确值。不得加入 `Offer`、`price` 或 `availability`。
+第 2-23 项只替换 `position`、`name`、`description` 为表格中的精确值。不得加入 `Offer`、`price` 或 `availability`。
 
 - [ ] **Step 4: 运行定向测试**
 
@@ -385,7 +384,7 @@ a:focus-visible { outline: 3px solid rgba(23, 105, 224, .32); outline-offset: 4p
 
 - [ ] **Step 4: 增加完整域名静态列表**
 
-使用以下固定结构，把“固定数据”表格的 24 行逐项展开为 24 个 `<li>`：
+使用以下固定结构，把“固定数据”表格的 23 行逐项展开为 23 个 `<li>`：
 
 ```html
 <section class="domains shell" id="domains" aria-labelledby="domains-title">
@@ -400,7 +399,6 @@ a:focus-visible { outline: 3px solid rgba(23, 105, 224, .32); outline-offset: 4p
     <li class="domain-item" data-domain="chanhai.com"><span class="domain-name">chanhai.com</span><span class="domain-meaning">馋孩、禅海</span></li>
     <li class="domain-item" data-domain="chanhaier.com"><span class="domain-name">chanhaier.com</span><span class="domain-meaning">馋孩儿</span></li>
     <li class="domain-item" data-domain="pzmb.com"><span class="domain-name">pzmb.com</span><span class="domain-meaning">品质美白</span></li>
-    <li class="domain-item" data-domain="zbfw.com"><span class="domain-name">zbfw.com</span><span class="domain-meaning">正版服务</span></li>
     <li class="domain-item" data-domain="yvlu.com"><span class="domain-name">yvlu.com</span><span class="domain-meaning">语录</span></li>
     <li class="domain-item" data-domain="haxk.com"><span class="domain-name">haxk.com</span><span class="domain-meaning">华澳星空</span></li>
     <li class="domain-item" data-domain="8kan.com"><span class="domain-name">8kan.com</span><span class="domain-meaning">8kan</span></li>
@@ -474,7 +472,7 @@ git commit -m "feat: rebuild betaer homepage"
 <text x="110" y="205" fill="#1769e0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="4">PROJECTS &amp; DOMAINS</text>
 <text x="110" y="270" fill="#172033" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700">betaer</text>
 <text x="110" y="312" fill="#5d6c82" font-family="Arial, Helvetica, sans-serif" font-size="22">Browser security tools and a curated domain portfolio</text>
-<text x="110" y="535" fill="#5d6c82" font-family="Arial, Helvetica, sans-serif" font-size="18">24 domains | codeis.law | betaer.com | youyue.app</text>
+<text x="110" y="535" fill="#5d6c82" font-family="Arial, Helvetica, sans-serif" font-size="18">23 domains | codeis.law | betaer.com | youyue.app</text>
 ```
 
 - [ ] **Step 2: 导出 1200 x 630 PNG**
@@ -545,7 +543,7 @@ Expected: `Serving HTTP on 127.0.0.1 port 8765`，主页返回 HTTP 200。
 
 - [ ] **Step 2: 验收桌面与移动视口**
 
-在 1440 x 1000 与 390 x 844 两个视口逐项确认：导航单行且不覆盖内容；首屏按钮无需滚动可见；项目区视觉优先于域名区；24 个域名没有中文句号、自动外链或布局溢出；所有链接可由键盘访问；移动端所有多列区域明确切换单列。
+在 1440 x 1000 与 390 x 844 两个视口逐项确认：导航单行且不覆盖内容；首屏按钮无需滚动可见；项目区视觉优先于域名区；23 个域名没有中文句号、自动外链或布局溢出；所有链接可由键盘访问；移动端所有多列区域明确切换单列。
 
 - [ ] **Step 3: 检查焦点、减弱动画和文案**
 
@@ -584,7 +582,7 @@ git commit -m "fix: complete homepage quality audit"
 - Node 测试全部通过。
 - title、description、OG、Twitter Card、JSON-LD 与页面可见定位一致。
 - 两个工具均有在线入口和源码入口。
-- 24 个域名完整、规范化、纯文本展示。
+- 23 个域名完整、规范化、纯文本展示。
 - 桌面与移动视口没有横向溢出、遮挡或不必要的复杂交互。
 - 键盘焦点、对比度、减弱动画和外部链接属性通过检查。
 - 社交预览 PNG 为 1200 x 630，并包含项目与域名定位。

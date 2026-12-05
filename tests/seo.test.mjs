@@ -24,7 +24,6 @@ const domains = [
   "chanhai.com",
   "chanhaier.com",
   "pzmb.com",
-  "zbfw.com",
   "yvlu.com",
   "haxk.com",
   "8kan.com",
@@ -163,7 +162,7 @@ test("项目卡片使用本地响应式 WebP 并保持 1200 比 630 比例", asy
   }
 });
 
-test("域名区完整保留并规范化 24 个域名", () => {
+test("域名区完整保留并规范化 23 个域名", () => {
   const section = html.match(/<section[^>]*id="domains"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section, "缺少域名资产分区");
   assert.equal((section.match(/data-domain=/g) || []).length, domains.length);
