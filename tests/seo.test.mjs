@@ -17,42 +17,17 @@ const projectPreviewFiles = [
 ];
 const jsonLdPayload = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
 
-const domains = [
-  "codeis.law",
-  "bifenle.com",
-  "bifenle.cn",
-  "chanhai.com",
-  "chanhaier.com",
-  "pzmb.com",
-  "yvlu.com",
-  "haxk.com",
-  "8kan.com",
-  "xdpk.com",
-  "puruike.com",
-  "shuaniao.com",
-  "daremen.com",
-  "betaer.com",
-  "weixinyuedu.com",
-  "youyue.app",
-  "adasai.com",
-  "chuoruo.com",
-  "miuti.com",
-  "jiatuguoji.com",
-  "asoinsight.com",
-  "momocaipiao.com",
-  "yingyongkeji.com",
-];
 
 test("根首页元数据同时描述项目与域名资产", () => {
   const canonical = "https://betaer.github.io/";
-  assert.match(html, /<title>[^<]*betaer[^<]*项目[^<]*域名[^<]*<\/title>/i);
-  assert.match(html, /<meta name="description" content="[^"]*AI Signal Guard[^"]*Password Generator[^"]*域名[^"]*">/);
+  assert.match(html, /<title>[^<]*betaer[^<]*项目[^<]*<\/title>/i);
+  assert.match(html, /<meta name="description" content="[^"]*AI Signal Guard[^"]*Password Generator[^"]*">/);
   assert.match(html, new RegExp(`<link rel="canonical" href="${canonical}"`));
   assert.match(html, new RegExp(`<meta property="og:url" content="${canonical}"`));
-  assert.match(html, /<meta property="og:title" content="[^"]*项目[^"]*域名[^"]*">/);
+  assert.match(html, /<meta property="og:title" content="[^"]*项目[^"]*">/);
   assert.match(html, /<meta property="og:image" content="https:\/\/betaer\.github\.io\/assets\/social-preview\.png">/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
-  assert.match(html, /<meta name="twitter:title" content="[^"]*项目[^"]*域名[^"]*">/);
+  assert.match(html, /<meta name="twitter:title" content="[^"]*项目[^"]*">/);
   assert.doesNotMatch(html, /noindex|nofollow|noimageindex/i);
 });
 
@@ -72,31 +47,21 @@ test("JSON-LD 分别建立项目列表与域名列表", () => {
   assert.equal(graph.filter((entry) => entry["@type"] === "SoftwareApplication").length, 3);
 
   const projects = graph.find((entry) => entry["@id"] === "https://betaer.github.io/#projects");
-  const portfolio = graph.find((entry) => entry["@id"] === "https://betaer.github.io/#domains");
   const page = graph.find((entry) => entry["@id"] === "https://betaer.github.io/#webpage");
   assert.equal(projects.numberOfItems, 3);
-  assert.equal(portfolio.numberOfItems, domains.length);
-  assert.equal(portfolio.itemListOrder, "https://schema.org/ItemListUnordered");
-  assert.equal(portfolio.itemListElement.length, domains.length);
   assert.deepEqual(page.hasPart, [
     { "@id": "https://betaer.github.io/#projects" },
-    { "@id": "https://betaer.github.io/#domains" },
   ]);
-  assert.equal(portfolio.itemListElement[0].name, "codeis.law");
-  assert.equal(portfolio.itemListElement.at(-1).name, "yingyongkeji.com");
-  assert.doesNotMatch(JSON.stringify(portfolio), /"@type":"Offer"|"price"|"availability"/);
 });
 
 test("页面使用语义分区和稳定页内导航", () => {
   assert.match(html, /<header class="site-header">/);
   assert.match(html, /<nav[^>]*aria-label="主要导航"/);
   assert.match(html, /href="#projects"[^>]*>项目<\/a>/);
-  assert.match(html, /href="#domains"[^>]*>域名<\/a>/);
   assert.match(html, /href="#contact"[^>]*>联系<\/a>/);
   assert.match(html, /<main id="main-content">/);
   assert.match(html, /<section[^>]*id="projects"/);
   assert.match(html, /<section[^>]*id="principles"/);
-  assert.match(html, /<section[^>]*id="domains"/);
   assert.match(html, /<footer[^>]*id="contact"/);
   assert.match(html, /<nav class="contact-links" aria-label="联系方式">/);
 });
@@ -120,13 +85,10 @@ test("项目、原则与域名分区使用紧凑的纵向节奏", () => {
   const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || "";
   const projectsRule = style.match(/\.projects\s*\{([^}]*)\}/)?.[1] || "";
   const principlesRule = style.match(/\.principles\s*\{([^}]*)\}/)?.[1] || "";
-  const domainsRule = style.match(/\.domains\s*\{([^}]*)\}/)?.[1] || "";
 
   assert.doesNotMatch(projectsRule, /min-height/);
   assert.match(projectsRule, /padding-block:\s*clamp\(44px, 6vw, 68px\) clamp\(48px, 5vw, 64px\)/);
   assert.match(principlesRule, /padding-block:\s*clamp\(56px, 6vw, 78px\)/);
-  assert.match(domainsRule, /padding-block:\s*clamp\(60px, 7vw, 92px\)/);
-  assert.match(style, /@media \(max-width: 768px\)[\s\S]*?\.projects\s*\{[^}]*padding-block:\s*32px 52px[^}]*\}[\s\S]*?\.principles\s*\{[^}]*padding-block:\s*48px[^}]*\}[\s\S]*?\.domains\s*\{[^}]*padding-block:\s*56px[^}]*\}/);
 });
 
 test("项目提供官网、仓库与 LuCat 下载入口", () => {
@@ -162,17 +124,6 @@ test("项目卡片使用本地响应式 WebP 并保持 1200 比 630 比例", asy
   }
 });
 
-test("域名区完整保留并规范化 23 个域名", () => {
-  const section = html.match(/<section[^>]*id="domains"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(section, "缺少域名资产分区");
-  assert.equal((section.match(/data-domain=/g) || []).length, domains.length);
-  for (const domain of domains) {
-    assert.ok(section.includes(`data-domain="${domain}"`), domain);
-    assert.ok(section.includes(`>${domain}<`), domain);
-  }
-  assert.doesNotMatch(section, /[A-Za-z0-9]。(?:com|cn|law|app)/i);
-  assert.doesNotMatch(section, /<a[^>]+data-domain=/);
-});
 
 test("外部链接与动效具备基础安全和可访问性", () => {
   const links = html.match(/<a[^>]*target="_blank"[^>]*>/g) || [];
