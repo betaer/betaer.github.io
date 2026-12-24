@@ -26,6 +26,16 @@ jobs:
           repository: betaer/LuCat
           ref: main
           path: _lucat_source
+      - name: Read the self-contained 2FA build
+        uses: actions/checkout@v4
+        with:
+          repository: betaer/2fa
+          ref: main
+          persist-credentials: false
+          path: _2fa_source
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/review.html
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -43,7 +53,12 @@ jobs:
           from pathlib import Path
           import shutil
           import xml.etree.ElementTree as ET
-          shutil.copytree('.', '_site', ignore=shutil.ignore_patterns('.git', '.github', '_site', '_lucat_source', '.learnings', 'node_modules'))
+          shutil.copytree('.', '_site', ignore=shutil.ignore_patterns('.git', '.github', '_site', '_lucat_source', '_2fa_source', '.learnings', 'node_modules'))
+          otp = Path('_2fa_source/docs/review.html')
+          if otp.is_symlink() or not otp.is_file() or 'id="secret"' not in otp.read_text(encoding='utf-8'):
+              raise ValueError('Missing self-contained 2FA build')
+          Path('_site/2fa').mkdir(exist_ok=True)
+          shutil.copyfile(otp, '_site/2fa/index.html')
           shutil.rmtree('_site/lucat')
           shutil.copytree('_lucat_source/dist', '_site/lucat')
           ns = 'http://www.sitemaps.org/schemas/sitemap/0.9'

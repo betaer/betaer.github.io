@@ -44,11 +44,13 @@ test("JSON-LD 分别建立项目列表与域名列表", () => {
   assert.ok(graph.some((entry) => entry["@type"] === "Person"));
   assert.ok(graph.some((entry) => entry["@type"] === "CollectionPage"));
   assert.ok(graph.some((entry) => entry["@type"] === "BreadcrumbList"));
-  assert.equal(graph.filter((entry) => entry["@type"] === "SoftwareApplication").length, 3);
+  assert.equal(graph.filter((entry) => entry["@type"] === "SoftwareApplication").length, 4);
 
   const projects = graph.find((entry) => entry["@id"] === "https://betaer.github.io/#projects");
   const page = graph.find((entry) => entry["@id"] === "https://betaer.github.io/#webpage");
-  assert.equal(projects.numberOfItems, 3);
+  assert.equal(projects.numberOfItems, 4);
+  assert.deepEqual(projects.itemListElement.map(({position, url}) => [position, new URL(url).pathname]),
+    [[1, "/AiSignalGuard/"], [2, "/password-generator/"], [3, "/2fa/"], [4, "/lucat/"]]);
   assert.deepEqual(page.hasPart, [
     { "@id": "https://betaer.github.io/#projects" },
   ]);
@@ -76,6 +78,9 @@ test("App 与实用工具直接成为首屏主体", () => {
   assert.match(projects, /<h2>AI Signal Guard<\/h2>/);
   assert.match(projects, /<h2>Password Generator<\/h2>/);
   assert.match(projects, /<h2>LuCat 撸猫<\/h2>/);
+  assert.deepEqual([...projects.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]),
+    ["AI Signal Guard", "Password Generator", "2FA 动态验证码", "LuCat 撸猫"]);
+  assert.ok(projects.includes('src="/assets/2fa-preview.svg"'));
   assert.doesNotMatch(projects, /<h3>/);
   assert.match(projects, /<img[^>]*ai-signal-guard-preview-600\.webp[^>]*loading="eager"[^>]*fetchpriority="high"/);
   assert.doesNotMatch(main, /class="hero|可信的浏览器工具|清楚的安全边界|hero-summary|hero-actions|hero-visual/);
@@ -95,8 +100,10 @@ test("项目提供官网、仓库与 LuCat 下载入口", () => {
   for (const url of [
     "https://betaer.github.io/AiSignalGuard/",
     "https://betaer.github.io/password-generator/",
+    "https://betaer.github.io/2fa/",
     "https://github.com/betaer/AiSignalGuard",
     "https://github.com/betaer/password-generator",
+    "https://github.com/betaer/2fa",
     "https://betaer.github.io/lucat/zh-Hans/",
     "https://github.com/betaer/LuCat",
     "https://apps.apple.com/app/id6835910184",
@@ -108,7 +115,7 @@ test("项目提供官网、仓库与 LuCat 下载入口", () => {
   assert.match(html, /浏览器本地/);
 });
 
-test("项目卡片使用本地响应式 WebP 并保持 1200 比 630 比例", async () => {
+test("项目卡片使用本地预览图并保持 1200 比 630 比例", async () => {
   assert.match(html, /src="\/assets\/ai-signal-guard-preview-600\.webp"/);
   assert.match(html, /src="\/assets\/password-generator-preview-600\.webp"/);
   assert.match(html, /srcset="\/assets\/ai-signal-guard-preview-600\.webp 600w, \/assets\/ai-signal-guard-preview-1200\.webp 1200w"/);
@@ -116,6 +123,8 @@ test("项目卡片使用本地响应式 WebP 并保持 1200 比 630 比例", asy
   assert.match(html, /\.project-media \{[\s\S]*?aspect-ratio:\s*1200 \/ 630;/);
   assert.match(html, /\.project-media img \{[\s\S]*?height:\s*100%;[\s\S]*?object-fit:\s*cover;/);
 
+  const otpPreview = await readFile(new URL("assets/2fa-preview.svg", root), "utf8");
+  assert.ok(otpPreview.includes('viewBox="0 0 1200 630"'));
   for (const file of projectPreviewFiles) {
     const image = await readFile(new URL(file, root));
     assert.equal(image.subarray(0, 4).toString("ascii"), "RIFF", file);
@@ -149,7 +158,7 @@ test("页面文案没有禁止的长破折号和装饰性滚动提示", () => {
   assert.doesNotMatch(visibleMarkup, />\s*(?:Scroll|滚动探索|向下滚动)\s*</i);
 });
 
-test("Host 根级 robots 与 sitemap 只收录三个规范页面", () => {
+test("Host 根级 robots 与 sitemap 收录四个规范页面", () => {
   assert.match(robots, /User-agent: \*/);
   assert.match(robots, /Allow: \//);
   assert.match(robots, /Sitemap: https:\/\/betaer\.github\.io\/sitemap\.xml/);
@@ -157,6 +166,7 @@ test("Host 根级 robots 与 sitemap 只收录三个规范页面", () => {
     "https://betaer.github.io/",
     "https://betaer.github.io/AiSignalGuard/",
     "https://betaer.github.io/password-generator/",
+    "https://betaer.github.io/2fa/",
   ];
   for (const url of urls) {
     assert.ok(sitemap.includes(`<loc>${url}</loc>`), url);
