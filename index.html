@@ -88,7 +88,7 @@
       "@type": "ItemList",
       "@id": "https://betaer.github.io/#projects",
       "name": "betaer App 与实用工具",
-      "numberOfItems": 4,
+      "numberOfItems": 5,
       "itemListOrder": "https://schema.org/ItemListOrderAscending",
       "itemListElement": [
         {
@@ -122,8 +122,25 @@
           "item": {
             "@id": "https://betaer.github.io/lucat/#application"
           }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "url": "https://betaer.github.io/touchpad/",
+          "item": {
+            "@id": "https://betaer.github.io/touchpad/#application"
+          }
         }
       ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://betaer.github.io/touchpad/#application",
+      "name": "Touchpad",
+      "url": "https://betaer.github.io/touchpad/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "iOS, iPadOS, watchOS, macOS",
+      "image": "https://betaer.github.io/assets/touchpad-preview.webp"
     },
     {
       "@type": "SoftwareApplication",
@@ -378,8 +395,8 @@
     }
     .project-list {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
       align-items: stretch;
     }
     .project {
@@ -545,9 +562,22 @@
     }
     .footer-meta a { color: var(--text); text-underline-offset: 4px; }
 
+    @media (max-width: 1279px) {
+      .project-body { padding: 16px; }
+      .project h2 { font-size: 21px; }
+    }
+    @media (max-width: 1135px) {
+      .project-list {
+        grid-template-columns: repeat(5, min(82vw, 286px));
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        padding-block: 8px 20px;
+      }
+      .project { scroll-snap-align: start; }
+    }
     @media (min-width: 1280px) {
       :root { --page-width: 1400px; }
-      .project-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+      .project-list { gap: 18px; }
       .project-body { padding: 22px; }
       .project h2 { font-size: clamp(23px, 1.85vw, 27px); }
     }
@@ -567,7 +597,6 @@
       }
       .principles { padding-block: 48px; }
       .section-heading { margin-bottom: 28px; }
-      .project-list,
       .principle-list,
       .footer-grid { grid-template-columns: 1fr; }
       .principle-list { gap: 26px; }
@@ -619,7 +648,7 @@
     <section class="projects shell" id="projects" aria-labelledby="projects-title">
       <header class="section-heading">
         <h1 id="projects-title">App 与实用工具</h1>
-        <p>在线检测浏览器隐私、生成密码和动态验证码，或用 LuCat 记录与猫咪相伴的时光。</p>
+        <p>在线检测浏览器隐私、生成密码和动态验证码，用 LuCat 记录撸猫时光，或用 Touchpad 遥控 Mac。</p>
       </header>
       <div class="project-list">
         <article class="project project-primary">
@@ -696,6 +725,24 @@
               <a class="text-link" href="https://betaer.github.io/lucat/zh-Hans/#watch-guide" target="_blank" rel="noopener noreferrer">Watch 使用指南</a>
               <a class="text-link" href="https://apps.apple.com/app/id6835910184" target="_blank" rel="noopener noreferrer">免费下载</a>
               <a class="text-link text-link-muted" href="https://github.com/betaer/LuCat" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="project-media">
+            <img src="/assets/touchpad-preview.webp" width="1200" height="630" loading="lazy" decoding="async" alt="Touchpad 的 iPhone 触控板与 Mac 桌面交互演示">
+          </div>
+          <div class="project-body">
+            <p class="project-category">Mac 遥控工具</p>
+            <h2>Touchpad</h2>
+            <p class="project-description">把 iPhone 或 iPad 变成 Mac 触控板。单指移动指针，双指滚动页面，也可以抬起手腕，用 Apple Watch 控制 Mac。</p>
+            <dl class="project-boundary">
+              <dt>在线体验</dt>
+              <dd>在网页上试用触控和体感操作，无需连接真实电脑。</dd>
+            </dl>
+            <div class="project-actions">
+              <a class="text-link" href="https://betaer.github.io/touchpad/" target="_blank" rel="noopener noreferrer">体验 Touchpad</a>
             </div>
           </div>
         </article>
